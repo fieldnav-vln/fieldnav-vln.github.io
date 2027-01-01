@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FieldNav — From One Point to a Field</title>
+<meta name="description" content="FieldNav pairs local goals with four-step actions for continuous vision-and-language navigation. Explore the predictions of 512 polar queries in recorded navigation episodes.">
+<meta property="og:title" content="FieldNav · From One Point to a Field">
+<meta property="og:description" content="Dense Goal-Action Prediction for Continuous Vision-and-Language Navigation">
+<link rel="canonical" href="https://fieldnav-vln.github.io/">
+<meta property="og:url" content="https://fieldnav-vln.github.io/">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://fieldnav-vln.github.io/assets/media/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#faf9f5">
+<link rel="icon" href="assets/mark.svg">
+<link rel="preload" href="assets/fonts/dmsans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/instrumentserif.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles.css">
+<script defer src="assets/data/replay.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body id="overview">
+<svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+<symbol id="up" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+<symbol id="paper" viewBox="0 0 24 24"><path d="M5 2h9l5 5v15H5zM14 2v6h5M9 12h6m-6 4h6"/></symbol>
+<symbol id="triangle" viewBox="0 0 24 24"><path d="M6 4Q6 2.5 7.4 3.3L21 11q1.5 1 0 2L7.4 20.7Q6 21.5 6 20Z" fill="currentColor" stroke="none"/></symbol>
+<symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="5"/></symbol>
+<symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M4 16q-1.5 0-1.5-2V4q0-1.5 2-1.5H14q2 0 2 1.5"/></symbol>
+<symbol id="next" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+<symbol id="quote" viewBox="0 0 24 24"><path d="M2 7h8v7l-4 5H3l3-5H2zm12 0h8v7l-4 5h-3l3-5h-4z" fill="currentColor" stroke="none"/></symbol>
+</svg>
+<a class="skip" href="#demo">Skip to interactive demo</a>
+<header><div class="wrap top">
+<a class="brand" href="#overview"><img src="assets/mark.svg" width="39" height="39" alt="">FieldNav</a>
+<nav id="nav" aria-label="Main"><a href="#overview" aria-current="location">Overview</a><a href="#demo">Demo</a><a href="#method">Method</a><a href="#results">Results</a></nav>
+<div class="tools"><a class="pill cite" href="#citation"><svg><use href="#quote"/></svg>Cite</a>
+<button id="menu" aria-label="Navigation" aria-expanded="false" aria-controls="nav"><svg><path d="M2 7h20M2 16h20"/></svg></button></div>
+</div></header>
+<main>
+<section class="hero wrap" aria-labelledby="title">
+<div class="intro">
+<div class="kicker">Research preprint</div>
+<h1 id="title">From One Point<br>to a <em>Field</em><span class="sr">: Dense Goal-Action Prediction for Continuous Vision-and-Language Navigation</span></h1>
+<p aria-hidden="true">Dense Goal-Action Prediction for<br class="wide"> Continuous Vision-and-Language Navigation</p>
+<div class="actions"><a class="pill primary" href="assets/paper.pdf" target="_blank" rel="noopener"><svg><use href="#paper"/></svg>Read paper<svg class="out"><use href="#up"/></svg></a>
+<a class="pill" href="#demo"><svg class="tiny"><use href="#triangle"/></svg>Explore demo</a></div>
+</div>
+<figure class="room">
+<div class="model">
+<img fetchpriority="high" src="assets/media/kitchen.webp" width="2200" height="1760" alt="Illustration of three paths around a kitchen island to the same sink, inspired by Figure 1.">
+<svg class="routes" viewBox="0 0 1000 800" aria-hidden="true">
+<defs>
+<path id="line1" d="M265 541 C335 526 367 516 425 536 S550 588 596 580 S655 552 685 512 S748 436 684 402"/>
+<path id="line2" d="M265 541 C358 528 359 465 420 487 S568 550 598 546 S633 526 655 494 S706 433 684 402"/>
+<path id="line3" d="M265 541 C336 586 424 585 480 599 S600 640 629 614 S650 567 694 531 S810 435 684 402"/>
+</defs>
+<g id="trails" fill="none" stroke-linecap="round" stroke-linejoin="round">
+<g data-line="2" stroke="#078c81"><use class="under" href="#line2"/><use class="ink" href="#line2"/></g>
+<g data-line="3" stroke="#4574d8"><use class="under" href="#line3"/><use class="ink" href="#line3"/></g>
+<g data-line="1" stroke="#ff511a"><use class="under" href="#line1"/><use class="ink" href="#line1"/>
+<circle cx="425" cy="536" r="7"/><circle cx="596" cy="580" r="7"/><circle cx="685" cy="512" r="7"/></g>
+</g>
+<g transform="translate(265 541)" class="float"><circle r="27" fill="#202420" stroke="white" stroke-width="4"/><path d="M-10-12 16 0-10 12-6 0Z" fill="white"/></g>
+<ellipse cx="684" cy="404" rx="19" ry="8" fill="#9f441a" opacity=".3"/>
+<g transform="translate(684 402)"><g class="pin"><path fill="#fa501c" stroke="white" stroke-width="4" d="M0 1C-10-11-33-37-33-54a33 33 0 0 1 66 0C33-37 10-11 0 1Z"/><circle r="12" cy="-54" fill="white"/></g></g>
+</svg></div>
+<figcaption><div class="route-switch" role="group" aria-label="Illustrated paths to the sink">
+<button aria-pressed="true">All paths</button><button aria-pressed="false"><i></i>Path A</button><button aria-pressed="false"><i></i>Path B</button><button aria-pressed="false"><i></i>Path C</button>
+</div></figcaption>
+</figure>
+</section>
+<section class="credits wrap" aria-label="Authors and affiliations">
+<div class="authors">
+<a href="mailto:lygo@hku.hk">Jiaqi Li<sup>1,*</sup></a><span>Liwei Zeng<sup>2,*</sup></span><span>Juntao Cheng<sup>3,*</sup></span><span>Haoyang Hu<sup>1</sup></span><span>Ziliang Xiong<sup>4</sup></span>
+<i></i><span>Jiahui Geng<sup>4</sup></span><span>Zihan You<sup>2</sup></span><span>Shenyu Zhang<sup>2</sup></span><span>Guilin Qi<sup>2,†</sup></span><a href="mailto:kachow@cs.hku.hk">Ka-Ho Chow<sup>1,†</sup></a>
+</div>
+<div class="schools">
+<span><img src="assets/media/hku.png" alt=""><sup>1</sup>The University of Hong Kong</span>
+<span><img src="assets/media/seu.png" alt=""><sup>2</sup>Southeast University</span>
+<span><img src="assets/media/sjtu.png" alt=""><sup>3</sup>Shanghai Jiao Tong University</span>
+<span><img src="assets/media/liu.png" alt=""><sup>4</sup>Linköping University</span>
+</div>
+<p class="notes">* Equal contribution <b>·</b> † Corresponding authors</p>
+</section>
+<section id="demo" class="dark"><div class="inner">
+<div class="kicker">Recorded replay · Checkpoint 10400</div>
+<div class="sectiontop"><h2>Inside the <em>field</em></h2>
+<div class="switch" id="examples" role="group" aria-label="Example"><button aria-pressed="true">Two peaks</button><button aria-pressed="false">Opposite turns</button></div></div>
+<p class="lead" id="story"></p>
+<noscript>Enable JavaScript for playback or <a href="assets/two-peaks.pdf">open the two-peak figure</a>.</noscript>
+<div class="player">
+<div class="command"><div class="small">Instruction</div><blockquote id="instruction"></blockquote></div>
+<div class="visual">
+<div class="camera"><img id="rgb" src="assets/media/replay/1341-A-16.webp" alt="First-person RGB view" loading="lazy" width="640" height="480"><span id="episode"></span></div>
+<div class="field">
+<div class="fieldtitle"><span class="small">Goal–action field</span><span class="spectrum">0<i></i>1</span></div>
+<svg id="plot" viewBox="0 0 450 270" role="img" aria-label="Goal scores on 512 polar cells. Select a dot to inspect the predicted actions."></svg>
+<div class="readout"><div><span id="mode"></span><strong id="polar"></strong></div><div id="letters"></div></div>
+</div></div>
+<div class="controls">
+<button aria-label="Play replay" id="play"><svg><use href="#triangle"/></svg></button>
+<button id="prev" aria-label="Previous decision"><svg><use href="#next"/></svg></button>
+<input type="range" id="timeline" aria-label="Decision step" min="0" max="11" value="4">
+<button id="advance" aria-label="Next decision"><svg><use href="#next"/></svg></button>
+<output id="step" for="timeline"></output>
+</div>
+<div class="compare"><div class="switch" id="branches" role="group" aria-label="Jump to decision"></div><p id="outcome"></p></div>
+</div>
+<div class="annotation">
+<div><p id="explain"></p><p>Select any dot to inspect its four predicted actions. F moves forward 0.25 m, L and R turn 15°, and S stops execution. Repeated stops are padding.</p></div>
+<a id="figure" class="textlink" href="assets/two-peaks.pdf" target="_blank" rel="noopener">View figure <svg><use href="#up"/></svg></a>
+</div>
+<details class="record"><summary>Replay data and controls</summary><p>R2R-CE Val-Unseen · update-10400. These examples show recorded decisions from an earlier checkpoint. The benchmark table below reports the paper’s results. Each dot shows the sigmoid of a guided goal logit. Low-scoring cells can have action predictions even where the demonstrations provided no action label. The plot separates cells near the origin for legibility. The readout gives the original polar coordinates.</p>
+<p>The timeline advances once per decision. Choosing a branch returns to the comparison step. Inspecting a cell shows its best legal action chunk and leaves the recorded trajectory unchanged. Use the arrow keys on the field to browse cells and Escape to restore the recorded selection.</p></details>
+</div></section>
+<section id="method" class="inner">
+<div class="kicker">Method</div>
+<h2>One instruction, <em>many ways forward</em></h2>
+<p class="lead">A person heading to the sink might turn close to the island or take a wider arc. FieldNav keeps both possibilities in a single prediction. Each location gets a goal score and its own sequence of actions to get there.</p>
+<a class="diagram" href="assets/architecture.pdf" target="_blank" rel="noopener" aria-label="Open the full architecture PDF"><img loading="lazy" width="3840" height="1809" src="assets/media/architecture.webp" alt="FieldNav architecture showing shared trajectory prefixes, pooled visual history, language encoding, and a shared decoder with goal and action heads."><span>Full figure <svg><use href="#up"/></svg></span></a>
+<div class="steps">
+<article><span>01</span><h3>Branch the demonstrations</h3>
+<p>Local detours expand 12,047 reference paths into 127,270 verified trajectories. Grouping them by instruction and shared action history gives 272,907 training examples with multiple valid continuations.</p>
+<details><summary>How labels are built</summary><p>Branches start after 0, 8, 16 or 24 actions. Simulator replay checks collisions, the position and heading at rejoining, and success at the final stop. A pointwise maximum over Gaussian targets preserves separate peaks. Cells with a target above 0.30 receive action supervision, with soft targets where neighborhoods overlap.</p></details></article>
+<article><span>02</span><h3>Remember the route</h3>
+<p>FieldNav samples up to eight past RGB frames and pairs them with the current view. Older images use fewer tokens, leaving more detail for the scene immediately ahead.</p>
+<details><summary>Inside the encoder</summary><p>The agent keeps the latest 200 frames, including views between decisions. A frozen vision encoder and spatial pooling yield up to 540 visual tokens, with 12 per older view, 48 per recent view and 300 for the current image. Qwen3.5-4B with LoRA integrates this history with the instruction.</p></details></article>
+<article><span>03</span><h3>Pair goals with actions</h3>
+<p>Two shared Transformer decoder layers update 512 polar queries. At every cell, two heads predict a goal score and four action distributions. The agent chooses the highest-scoring cell and decodes its best legal chunk.</p>
+<details><summary>Guidance and decoding</summary><p>Training drops the instruction in 10% of examples. At inference, classifier-free guidance with scale 1.5 adjusts only the goal logits. At the selected cell, the instruction-conditioned action head scores all 121 legal chunks. The agent stops at the first S or predicts a new field after four actions.</p></details></article>
+</div></section>
+<section id="results"><div class="inner">
+<div class="kicker">Experiments</div>
+<div class="sectiontop"><h2>Unseen <em>environments</em></h2>
+<div class="switch" id="datasets" role="group" aria-label="Evaluation dataset"><button aria-pressed="true">R2R-CE</button><button aria-pressed="false">RxR-CE</button></div></div>
+<p class="lead" id="split"></p>
+<div class="metrics" aria-live="polite"></div>
+<div class="tablewrap"><table aria-label="Monocular RGB benchmark results"><thead></thead><tbody></tbody></table></div>
+<p class="legend" id="legend"></p>
+<p class="legend">From Table 1 of the <a href="assets/paper.pdf" target="_blank" rel="noopener">preprint</a>. This comparison includes monocular RGB policies trained by offline imitation using only R2R-CE and RxR-CE. Bold values mark the best result in each column. A dash indicates an unreported value.</p>
+</div></section>
+<section class="inner" id="citation">
+<div class="sectiontop"><h2>Cite <em>FieldNav</em></h2><div class="actions">
+<a class="textlink" href="fieldnav.bib" download>Download .bib</a>
+<button class="pill primary" id="copybib"><svg><use href="#copy"/></svg><span aria-live="polite">Copy BibTeX</span></button></div></div>
+<pre><code id="bib">
+@unpublished{li_fieldnav,
+  title  = {From One Point to a Field: Dense Goal-Action Prediction for Continuous Vision-and-Language Navigation},
+  author = {Li, Jiaqi and Zeng, Liwei and Cheng, Juntao and Hu, Haoyang and Xiong, Ziliang and
+            Geng, Jiahui and You, Zihan and Zhang, Shenyu and Qi, Guilin and Chow, Ka-Ho},
+  note   = {Preprint},
+  url    = {https://fieldnav-vln.github.io/}
+}
+</code></pre></section>
+</main>
+<footer class="wrap"><a href="#overview" class="brand"><img src="assets/mark.svg" alt="" width="32" height="32">FieldNav</a>
+<div><a href="mailto:lygo@hku.hk">Jiaqi Li</a><a href="mailto:kachow@cs.hku.hk">Ka-Ho Chow</a></div>
+<a href="#overview" class="textlink">Back to top ↑</a>
+</footer>
+</body></html>
